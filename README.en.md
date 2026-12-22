@@ -130,7 +130,7 @@ Build, test, and release procedures are in [docs/build.md](./docs/build.md) (Jap
 ├── apps/promptnotes/          # SvelteKit + Tauri app
 │   ├── src/                   # frontend
 │   └── src-tauri/             # Rust backend
-├── .ori/                      # DDD distill documents (single source of truth)
+├── .ori/                      # frozen DDD record
 ├── docs/                      # supplementary docs
 │   └── build.md               # build & release strategy
 ├── flake.nix                  # Nix devShell + package

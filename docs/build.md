@@ -344,6 +344,8 @@ apps/promptnotes/src-tauri/target/release/bundle/macos/PromptNotes.app.tar.gz.si
 
 ### 4.3 release の一連の流れ
 
+`main` への merge だけでは配布は始まらない。`git tag` と draft Release の公開は人が行う。
+
 1. version bump: 以下をすべて更新して PR を出し、main にマージする
    - `apps/promptnotes/package.json` (と `package-lock.json` の root)
    - `apps/promptnotes/src-tauri/tauri.conf.json` (CI と updater が参照する version)
@@ -574,5 +576,5 @@ notarization しないことを前提に、配布経路ごとの得失:
 ### 5.4 関連ドキュメント
 
 - [README.md](../README.md) — プロジェクト概要・quick start
-- [.ori/architecture.md](../.ori/architecture.md) — DDD / VSA 設計の single source of truth
+- [.ori/architecture.md](../.ori/architecture.md) — 凍結した DDD / VSA 設計の記録
 - [idea.md](../idea.md) — 初期構想 (frozen)

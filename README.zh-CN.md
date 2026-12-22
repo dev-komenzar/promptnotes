@@ -130,7 +130,7 @@ bun run dev
 ├── apps/promptnotes/          # SvelteKit + Tauri 应用
 │   ├── src/                   # 前端
 │   └── src-tauri/             # Rust 后端
-├── .ori/                      # DDD distill 文档（single source of truth）
+├── .ori/                      # 已冻结的 DDD 记录
 ├── docs/                      # 补充文档
 │   └── build.md               # 构建与发布策略
 ├── flake.nix                  # Nix devShell + package
