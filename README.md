@@ -127,7 +127,7 @@ Nix devShell の利用が前提。devShell 外で build / test する場合は s
 ├── apps/promptnotes/          # SvelteKit + Tauri app
 │   ├── src/                   # frontend
 │   └── src-tauri/             # Rust backend
-├── .ori/                      # DDD distill 文書 (single source of truth)
+├── .ori/                      # 凍結した DDD 記録
 ├── docs/                      # 補足ドキュメント
 │   └── build.md               # ビルド・リリース戦略
 ├── flake.nix                  # Nix devShell + package

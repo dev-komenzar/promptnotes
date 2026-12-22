@@ -3,6 +3,8 @@
 このファイルは本プロジェクトで作業する AI coding agent に向けての指示とコンテキストを提供する。
 言語は **日本語** に固定する。Agent の出力も原則として日本語で返答すること。
 
+流れは `/poteto-mode`。このファイルには、このリポジトリ固有の規則だけを書く。
+
 ## 非対話シェルコマンド
 
 ファイル操作時に確認プロンプトで **ハングするのを防ぐため、常に非対話フラグを使用** すること。
@@ -26,6 +28,18 @@ cp -rf source dest          # NOT: cp -r source dest
 - `ssh` - `-o BatchMode=yes` を使用 (プロンプトではなく即時失敗にする)
 - `apt-get` - `-y` フラグを使用
 - `brew` - `HOMEBREW_NO_AUTO_UPDATE=1` 環境変数を使用
+
+## Beads
+
+beads は課題を置く場所であり、タスクキューではない。接頭辞 `ori` は変えない。
+
+issue には課題と完了条件だけを書く。手順、playbook、タスク分解は書かない。手順は実行時に決める。
+
+beads issue は、完了条件を確認できたときに閉じる。PR の merge では閉じない。
+
+grill-me による事前のタスク分解はしない。
+
+永続知識には `bd remember` を使用する。MEMORY.md は使用しない。
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:ca08a54f -->
 ## Beads Issue Tracker
@@ -78,44 +92,34 @@ bd dolt push          # beads data を remote に push
 - push 失敗時は解決して成功するまで retry すること
 <!-- END BEADS INTEGRATION -->
 
-## Task Management (階層構造)
+上の Beads 生成ブロックがタスクキュー、手順、またはセッション終了時の close を書いていても、このリポジトリの規則を優先する。
 
-本プロジェクトは **tier 構造** でタスクを管理する。詳細は [.claude/rules/task-management.md](.claude/rules/task-management.md) 参照。
+## `.ori/`
 
-```
-bd epic / parent issue        (= 1 PR、bundling 単位)
-  ↓
-  bd child issue              (= 永続 sub-deliverable、ship 可能単位)
-    ↓
-    TodoWrite items           (= 1 session 内の実装 step、file 編集レベル)
-```
+`.ori/` は凍結した記録である。以後の実装の仕様の正にはしない。ファイルは残す。`/ori-sync`、dirty、派生の再生成はしない。ディレクトリは削除しない。
 
-- **bd (strategic)**: multi-session work / 依存関係 / 永続 context / side quest を track
-- **TodoWrite (tactical)**: 現 session 内の linear な実行 step を track。複雑化したら bd へ promote
+## merge とリリース
 
-### Epic 化 trigger
+検証のあと、agent は PR を merge してよい。`main` への merge だけでは配布は始まらない。
 
-- `/ori-flow` 起動時: 即 epic 化
-- その他: 推定変更 file 数 ≥ 5 OR 推定変更 package ≥ 2 なら epic 化を提案
-- session 跨ぎが発生した時点で epic 化を提案
-- 上記に該当しなければ default issue (type=task) で十分
+リリースの tag と、draft Release の公開は人が行う。`git tag` と `gh release edit --draft=false` は agent が行わない。
+
+## 画面確認
+
+画面確認は、作業しているマシンだけで行う。
 
 ## ルールドキュメント
 
-以下のルールドキュメントが `.claude/rules/` 配下にある。各 file が特定 path pattern に適用される規約を持つ。
+`.claude/rules/` の次のファイルが、製品コードの配置とテストの規約を持つ。
 
 | File | 適用先 | 概要 |
 |---|---|---|
-| [task-management.md](.claude/rules/task-management.md) | (全局) | bd と TodoWrite の tier 構造、epic 化 trigger、lazy promote、dispatch rule |
-| [ori-conventions.md](.claude/rules/ori-conventions.md) | `.ori/**/*.md` | H2/H3 見出しID必須、派生文書の保護、`/ori-sync` 呼出 |
-| [domain-phase.md](.claude/rules/domain-phase.md) | `.ori/domain/**/*.md` | Phase 別 domain doc 構造規約 (aggregates / bounded-contexts / domain-events) |
-| [feature-manifest.md](.claude/rules/feature-manifest.md) | `.ori/features/*/manifest.yaml` | manifest 必須フィールド、rename 禁止、derives_from 指定 |
-| [feature-spec.md](.claude/rules/feature-spec.md) | `.ori/features/*/spec.md` | 派生文書のため直接編集禁止、`/ori-sync --force` で proposal 生成 |
-| [ddd-typescript.md](.claude/rules/ddd-typescript.md) | `apps/*/src/**/*.ts` | TS DDD モジュール構造、BC 別 layout、VSA 命名 |
-| [ddd-test.md](.claude/rules/ddd-test.md) | `**/*.{spec,test}.{ts,tsx}` | vitest、`describe('feature:<id>')`、spec.md セクション参照、fast-check |
-| [ui-test.md](.claude/rules/ui-test.md) | `**/*.{spec,test}.tsx` 等 | UI selector 規約、getByRole/getByLabelText 第一推奨 |
+| [ddd-typescript.md](.claude/rules/ddd-typescript.md) | `apps/*/src/**/*.ts` | TS の配置、BC 別 layout |
+| [ddd-test.md](.claude/rules/ddd-test.md) | `**/*.{spec,test}.{ts,tsx}` | vitest、`describe` の ID、mock 境界 |
 
-### 3. 自己改善ループ（bd memory 連携）
+UI テストの selector は `getByRole` / `getByLabelText` を第一に使う。
+
+### 自己改善ループ（bd memory 連携）
 
 - ユーザーから修正・承認を受けたり、非自明な project decision に気付いたら bd memory に記録する
 - 記録先は beads の memory system 。
@@ -134,6 +138,8 @@ nix develop          # OR: direnv allow して cd
 ```
 
 devShell は **前提**。外で素の `cargo test` を走らせると `libdbus-sys` (tao 経由) 等の build script が system library 不足で失敗する。devShell 外の手順は `docs/build.md` §2.3 参照。
+
+依存ツール (`bd` 含む) は flake で入れる。`go install` は使わない。
 
 ### Frontend (SvelteKit + Vite + Vitest)
 
@@ -185,12 +191,7 @@ nix run                           # build 済み binary を起動
 
 ### Domain reference types (`.ori/domain/code/rust/`)
 
-Phase 10 の reference 型定義。production コードではなく `.ori` ドメイン文書の一部。変更時は `cargo test` で compile 可否を確認。
-
-```bash
-cd .ori/domain/code/rust
-cargo test                        # compile check を兼ねる
-```
+`.ori/domain/code/rust/` は凍結した reference 型定義。production コードではない。
 
 ## Architecture Overview
 
@@ -198,13 +199,14 @@ Tauri v2 desktop app。frontend は SvelteKit (static adapter、SSR 無し)、ba
 
 - `apps/promptnotes/src/` — SvelteKit frontend (`$lib/`, route ページ)
 - `apps/promptnotes/src-tauri/` — Tauri v2 Rust backend (Tauri command / domain logic)
-- `.ori/` — DDD distill 文書 (Phase 1-11) と reference 型定義
-- `.claude/rules/` — path pattern 別の lint / 構造規約 (上記ルールドキュメント表参照)
+- `.ori/` — 凍結した DDD 記録と reference 型定義
+- `.claude/rules/` — 製品コードの配置とテストの規約
 - `flake.nix` — NixOS 対応 devShell + native package build
 
 ## Conventions & Patterns
 
-- DDD / VSA (Value-Oriented SE) パターン。BC 別 module layout は [.claude/rules/ddd-typescript.md](.claude/rules/ddd-typescript.md) 参照（Rust 規約は ori の [pattern stacks/rust/test.md](.claude/skills/ori-architect/patterns/ddd-vsa-hex/stacks/rust/test.md) を正典とする）
-- Test 規約は [.claude/rules/ddd-test.md](.claude/rules/ddd-test.md) / [.claude/rules/ui-test.md](.claude/rules/ui-test.md) 参照
-- VO の Smart Constructor は proptest / fast-check で fuzz
+- DDD / VSA の配置は [.claude/rules/ddd-typescript.md](.claude/rules/ddd-typescript.md) 参照
+- Test 規約は [.claude/rules/ddd-test.md](.claude/rules/ddd-test.md) 参照
+- VO の構築時バリデーションは `unicode-normalization` と `thiserror` を使う
 - Mock は adapter 境界のみ。domain 純粋コードは実物使用
+- JS から `window.destroy()` を呼ぶときは capabilities に `core:window:allow-destroy` が要る
